@@ -1,6 +1,14 @@
 spring:
   application:
     name: roombook
+  datasource:
+    url: jdbc:postgresql://localhost:5432/roombook_db
+    username: roombook
+    password: roombook
+  jpa:
+    hibernate:
+      ddl-auto: update
 
 server:
   port: 8081
+
