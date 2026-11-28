@@ -50,6 +50,8 @@ Attributes:
   - Status: 200, 404 (location not found)
 - POST /: Create a location - returns created location
   - Status: 201 (with Location header), 400 (validation failed), 403 (not a facility manager)
+- GET /{id}/rooms: Get rooms by location id: returns every room of one location with {id, name}
+  - Status: 200 (empty list if the location has no rooms), 404 (location not found)
 - PATCH /{id}: UpdateLocation - RequestBody with only one attribute (or many connected attributes) - returns changed Location
   - Status: 200, 400 (validation failed), 403 (not a facility manager), 404 (location not found)
 - DELETE /{id}: delete Location - success: 204 No Content
@@ -58,22 +60,18 @@ Attributes:
 ## RoomController /rooms
 - GET /: Get rooms - returns every room with {id, name}
   - Status: 200
-- GET /{locationId}: Get rooms by location id: returns every room of one location with {id, name}
-  - Status: 200 (empty list if the location has no rooms), 404 (location not found)
 - GET /{roomId}: Get room details - returns room with all of its properties
   - Status: 200, 404 (room not found)
-
-## BookingController /bookings
 - POST /{id}: Book a room - Create a "CONFIRMED" booking; Return Booking AND Room AND Location (in case, booker wants to validate the booking)
   - Status: 201 (with Location header), 400 (validation failed: not on 15-minute grid, duration < 15 min or > 8 h, start in the past, outside opening hours, spans more than one day, attendee count < 1 or above room capacity), 404 (room not found), 409 (overlaps a confirmed booking of this room)
+
+## BookingController /bookings
 - PATCH /{id}: Cancel Booking - returns Booking with updated status
   - Status: 200, 403 (someone else's booking and not a facility manager), 404 (booking not found), 409 (already cancelled or already started)
-- GET /: Show All Bookings
-  - Status: 200, 403 (not a facility manager)
+- GET /: Show bookings - returns every booking the current user is allowed to see, as {id, start, end}. Which bookings that are is derived from the user's roles: employees see their own, facility managers see all.
+  - Status: 200 (empty list if none)
 - GET /{id}: Show booking details
   - Status: 200, 403 (someone else's booking and not a facility manager), 404 (booking not found)
-- GET /{booker}: Show my Bookings - returns {id, start, end}
-  - Status: 200 (empty list if none), 403 (someone else's bookings and not a facility manager)
 
 ## Status codes for all endpoints
 - 400: request body or parameter is malformed or fails validation
