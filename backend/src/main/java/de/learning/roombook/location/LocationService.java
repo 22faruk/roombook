@@ -8,6 +8,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import de.learning.roombook.location.DTOs.CreateLocationRequest;
 import de.learning.roombook.location.DTOs.LocationFullResponse;
+import de.learning.roombook.location.DTOs.LocationPatch;
 import de.learning.roombook.location.DTOs.LocationResponse;
 import lombok.AllArgsConstructor;
 
@@ -46,5 +47,21 @@ public class LocationService {
         LocationFullResponse locationDTO = LocationFullResponse.fromEntity(location);
 
         return locationDTO;
+    }
+
+    public LocationFullResponse patchLocation(Long id, LocationPatch reqDTO)
+    {
+        Location location = locationRepository
+            .findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location with id not found!"));
+
+        location.setName((reqDTO.name() != null) ? reqDTO.name() : location.getName());
+        location.setAddress((reqDTO.address() != null) ? reqDTO.address() : location.getAddress());
+        location.setRegion((reqDTO.region() != null) ? reqDTO.region() : location.getRegion());
+        location.setOpeningHours((reqDTO.openingHours() != null) ? reqDTO.openingHours() : location.getOpeningHours());
+
+        locationRepository.save(location);
+
+        return LocationFullResponse.fromEntity(location);
     }
 }

@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import de.learning.roombook.location.DTOs.CreateLocationRequest;
 import de.learning.roombook.location.DTOs.LocationFullResponse;
+import de.learning.roombook.location.DTOs.LocationPatch;
 import de.learning.roombook.location.DTOs.LocationResponse;
 import lombok.RequiredArgsConstructor;
 
@@ -46,5 +48,11 @@ public class LocationController {
         return ResponseEntity
             .created(URI.create("/api/v1/locations/" + resDTO.id()))
             .body(resDTO);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<LocationFullResponse> updateLocation(@PathVariable Long id, @RequestBody LocationPatch reqDTO)
+    {
+        return ResponseEntity.ok(locationService.patchLocation(id, reqDTO));
     }
 }
