@@ -32,9 +32,9 @@ public class Booking {
 
     private Integer count;
 
-    private ZonedDateTime start;
+    private ZonedDateTime startTime;
     
-    private ZonedDateTime end;
+    private ZonedDateTime endTime;
 
     @Enumerated(EnumType.STRING)
     private BookingStatus status;
