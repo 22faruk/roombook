@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -66,5 +67,12 @@ public class LocationController {
     public ResponseEntity<LocationFullResponse> updateLocation(@PathVariable Long id, @RequestBody LocationPatch reqDTO)
     {
         return ResponseEntity.ok(locationService.patchLocation(id, reqDTO));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteLocation(@PathVariable Long id)
+    {
+        locationService.deleteLocationById(id);
+        return ResponseEntity.ok().build();
     }
 }

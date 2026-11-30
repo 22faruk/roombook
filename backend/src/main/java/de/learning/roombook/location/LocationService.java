@@ -84,4 +84,10 @@ public class LocationService {
 
         return LocationFullResponse.fromEntity(location);
     }
+
+    public void deleteLocationById(Long id)
+    {
+        locationRepository.deleteById(id);
+        locationRepository.flush();
+    }
 }
