@@ -1,8 +1,10 @@
 package de.learning.roombook.location;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -10,13 +12,17 @@ import de.learning.roombook.location.DTOs.CreateLocationRequest;
 import de.learning.roombook.location.DTOs.LocationFullResponse;
 import de.learning.roombook.location.DTOs.LocationPatch;
 import de.learning.roombook.location.DTOs.LocationResponse;
+import de.learning.roombook.location.DTOs.LocationWithRoomsResponse;
+import de.learning.roombook.room.Room;
+import de.learning.roombook.room.RoomRepository;
 import lombok.AllArgsConstructor;
 
-@Service
-@AllArgsConstructor
+@Service 
+@AllArgsConstructor 
 public class LocationService {
-
+    
     private final LocationRepository locationRepository;
+    private final RoomRepository roomRepository;
 
     public List<LocationResponse> getLocations()
     {
@@ -41,12 +47,26 @@ public class LocationService {
             .region(req.region())
             .openingHours(req.openingHours())
             .build();
-
+        
         locationRepository.save(location);
 
         LocationFullResponse locationDTO = LocationFullResponse.fromEntity(location);
 
         return locationDTO;
+    }
+    
+    public LocationWithRoomsResponse getByLocationId(Long id)
+    {
+        LocationFullResponse location = findById(id);
+        List<Room> rooms = roomRepository.findByLocationId(id);
+
+        LocationWithRoomsResponse resDTO = new LocationWithRoomsResponse(
+            location.id(),
+            location.name(),
+            rooms
+        );
+
+        return resDTO;
     }
 
     public LocationFullResponse patchLocation(Long id, LocationPatch reqDTO)
@@ -54,7 +74,7 @@ public class LocationService {
         Location location = locationRepository
             .findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location with id not found!"));
-
+        
         location.setName((reqDTO.name() != null) ? reqDTO.name() : location.getName());
         location.setAddress((reqDTO.address() != null) ? reqDTO.address() : location.getAddress());
         location.setRegion((reqDTO.region() != null) ? reqDTO.region() : location.getRegion());
