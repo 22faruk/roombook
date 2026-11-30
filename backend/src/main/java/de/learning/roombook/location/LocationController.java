@@ -73,6 +73,6 @@ public class LocationController {
     public ResponseEntity<Void> deleteLocation(@PathVariable Long id)
     {
         locationService.deleteLocationById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }
