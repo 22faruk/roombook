@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -64,6 +63,9 @@ public class LocationService {
             location.id(),
             location.name(),
             rooms
+                .stream()
+                .map(x -> new LocationWithRoomsResponse.RoomResponse(x.getId(), x.getName()))
+                .toList()
         );
 
         return resDTO;
