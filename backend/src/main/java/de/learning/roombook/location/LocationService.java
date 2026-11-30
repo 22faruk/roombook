@@ -89,6 +89,11 @@ public class LocationService {
 
     public void deleteLocationById(Long id)
     {
+        findById(id); //throws 404 if there is no location with specified id
+        if(roomRepository.existsByLocationId(id))
+        {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "There are rooms that are part of this location. You need to delete them first.");
+        }
         locationRepository.deleteById(id);
         locationRepository.flush();
     }
