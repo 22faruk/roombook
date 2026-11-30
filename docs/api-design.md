@@ -68,7 +68,7 @@ Attributes:
 ## BookingController /bookings
 - PATCH /{id}: Cancel Booking - returns Booking with updated status
   - Status: 200, 403 (someone else's booking and not a facility manager), 404 (booking not found), 409 (already cancelled or already started)
-- GET /: Show bookings - returns every booking the current user is allowed to see, as {id, start, end}. Which bookings that are is derived from the user's roles: employees see their own, facility managers see all.
+- GET /: Show bookings - returns every booking the current user is allowed to see, as {id, startTime, endTime}. Which bookings that are is derived from the user's roles: employees see their own, facility managers see all.
   - Status: 200 (empty list if none)
 - GET /{id}: Show booking details
   - Status: 200, 403 (someone else's booking and not a facility manager), 404 (booking not found)
