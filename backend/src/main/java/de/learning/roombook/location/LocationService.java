@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import de.learning.roombook.location.DTOs.CreateLocationRequest;
 import de.learning.roombook.location.DTOs.LocationFullResponse;
 import de.learning.roombook.location.DTOs.LocationResponse;
 import lombok.AllArgsConstructor;
@@ -29,5 +30,21 @@ public class LocationService {
         return locationRepository.findById(id)
             .map(LocationFullResponse::fromEntity)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location with id not found!"));
+    }
+
+    public LocationFullResponse create(CreateLocationRequest req)
+    {
+        Location location = Location.builder()
+            .name(req.name())
+            .address(req.address())
+            .region(req.region())
+            .openingHours(req.openingHours())
+            .build();
+
+        locationRepository.save(location);
+
+        LocationFullResponse locationDTO = LocationFullResponse.fromEntity(location);
+
+        return locationDTO;
     }
 }

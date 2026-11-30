@@ -9,11 +9,13 @@ import jakarta.persistence.Enumerated;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Builder 
 @Embeddable
 @Getter
 @AllArgsConstructor
+@NoArgsConstructor 
 public class OpeningHours {
 
     @Enumerated(EnumType.STRING)
