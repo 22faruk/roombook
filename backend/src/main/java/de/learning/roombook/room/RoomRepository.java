@@ -9,5 +9,5 @@ import org.springframework.stereotype.Repository;
 public interface RoomRepository extends JpaRepository<Room, Long> {
     List<Room> findByLocationId(Long locationId);
 
-    boolean existsByLocationid(Long locationId);
+    boolean existsByLocationId(Long locationId);
 } 
