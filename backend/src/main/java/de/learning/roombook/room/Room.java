@@ -36,9 +36,9 @@ public class Room {
     @Enumerated(EnumType.STRING)
     private Equipment equipment;
 
-    private Double powerKwDouble;
+    private Double powerKw;
 
     @ManyToOne
-    @JoinColumn(name="locationId",nullable=true)
+    @JoinColumn(name="locationId",nullable=false)
     private Location location;
 }

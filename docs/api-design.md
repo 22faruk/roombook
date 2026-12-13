@@ -62,6 +62,12 @@ Attributes:
   - Status: 200
 - GET /{roomId}: Get room details - returns room with all of its properties
   - Status: 200, 404 (room not found)
+- POST /: Create a room - body {locationId, name, floor, capacity, equipment, powerKw}; returns created room
+  - Status: 201 (with Location header), 400 (validation failed), 403 (not a facility manager), 404 (location not found)
+- PATCH /{roomId}: Update room - only the given attributes change; the location cannot be changed; returns changed room
+  - Status: 200, 400 (validation failed), 403 (not a facility manager), 404 (room not found)
+- DELETE /{roomId}: Delete room
+  - Status: 204, 403 (not a facility manager), 404 (room not found), 409 (room has bookings, including cancelled ones)
 - POST /{id}: Book a room - Create a "CONFIRMED" booking; Return Booking AND Room AND Location (in case, booker wants to validate the booking)
   - Status: 201 (with Location header), 400 (validation failed: not on 15-minute grid, duration < 15 min or > 8 h, start in the past, outside opening hours, spans more than one day, attendee count < 1 or above room capacity), 404 (room not found), 409 (overlaps a confirmed booking of this room)
 
