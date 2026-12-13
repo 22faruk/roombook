@@ -1,5 +1,6 @@
 package de.learning.roombook.room;
 
+import jakarta.persistence.Column;
 import de.learning.roombook.location.Location;
 
 import jakarta.persistence.Entity;
@@ -27,15 +28,19 @@ public class Room {
     @GeneratedValue(strategy=GenerationType.AUTO)
     private Long id;
 
+    @Column(nullable = false)
     private String name;
 
+    @Column(nullable = false)
     private String floor;
 
+    @Column(nullable = false)
     private Integer capacity;
 
     @Enumerated(EnumType.STRING)
     private Equipment equipment;
 
+    @Column(nullable = false)
     private Double powerKw;
 
     @ManyToOne

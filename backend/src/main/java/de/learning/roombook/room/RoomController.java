@@ -1,5 +1,6 @@
 package de.learning.roombook.room;
 
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 
@@ -42,7 +43,7 @@ public class RoomController {
     }
 
     @PostMapping
-    public ResponseEntity<RoomFullResponse> createRoom(@RequestBody CreateRoomRequest req)
+    public ResponseEntity<RoomFullResponse> createRoom(@Valid @RequestBody CreateRoomRequest req)
     {
         RoomFullResponse res = roomService.create(req);
 
@@ -52,7 +53,7 @@ public class RoomController {
     }
 
     @PostMapping("/{roomId}")
-    public ResponseEntity<BookingFullResponse> bookRoom(@PathVariable Long roomId, @RequestBody CreateBookingRequest req)
+    public ResponseEntity<BookingFullResponse> bookRoom(@PathVariable Long roomId, @Valid @RequestBody CreateBookingRequest req)
     {
         BookingFullResponse res = bookingService.book(roomId, req);
 
@@ -62,7 +63,7 @@ public class RoomController {
     }
 
     @PatchMapping("/{roomId}")
-    public ResponseEntity<RoomFullResponse> updateRoom(@PathVariable Long roomId, @RequestBody RoomPatch req)
+    public ResponseEntity<RoomFullResponse> updateRoom(@PathVariable Long roomId, @Valid @RequestBody RoomPatch req)
     {
         return ResponseEntity.ok(roomService.patchRoom(roomId, req));
     }

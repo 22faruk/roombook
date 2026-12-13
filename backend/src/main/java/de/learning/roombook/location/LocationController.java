@@ -1,5 +1,6 @@
 package de.learning.roombook.location;
 
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 
@@ -44,7 +45,7 @@ public class LocationController {
     }
 
     @PostMapping
-    public ResponseEntity<LocationFullResponse> createLocation(@RequestBody CreateLocationRequest req)
+    public ResponseEntity<LocationFullResponse> createLocation(@Valid @RequestBody CreateLocationRequest req)
     {
         LocationFullResponse resDTO = locationService.create(req);
 
@@ -62,7 +63,7 @@ public class LocationController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<LocationFullResponse> updateLocation(@PathVariable Long id, @RequestBody LocationPatch reqDTO)
+    public ResponseEntity<LocationFullResponse> updateLocation(@PathVariable Long id, @Valid @RequestBody LocationPatch reqDTO)
     {
         return ResponseEntity.ok(locationService.patchLocation(id, reqDTO));
     }

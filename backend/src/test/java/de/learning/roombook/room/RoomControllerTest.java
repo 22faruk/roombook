@@ -14,18 +14,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.DayOfWeek;
+import java.time.LocalTime;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import de.learning.roombook.location.OpeningHours;
 import de.learning.roombook.booking.Booking;
 import de.learning.roombook.booking.BookingRepository;
 import de.learning.roombook.booking.BookingService;
 import de.learning.roombook.booking.BookingStatus;
 import de.learning.roombook.location.Location;
 import de.learning.roombook.location.LocationRepository;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -119,7 +121,7 @@ class RoomControllerTest {
         mockMvc.perform(post(URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"locationId": 999, "name": "Elbe"}
+                    {"locationId": 999, "name": "Elbe", "floor": "EG", "capacity": 8, "powerKw": 1.5}
                     """))
             .andExpect(status().isNotFound());
 
@@ -127,7 +129,6 @@ class RoomControllerTest {
     }
 
     @Test
-    @Disabled("Validierung folgt in W3")
     void createRoom_withoutCapacity_returns400() throws Exception {
         when(locationRepository.findById(1L)).thenReturn(Optional.of(zentrale()));
         when(roomRepository.save(any(Room.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -260,12 +261,52 @@ class RoomControllerTest {
         verify(bookingRepository, never()).save(any());
     }
 
+    @Test
+    void createRoom_withoutLocationId_returns400() throws Exception {
+        mockMvc.perform(post(URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name": "Elbe", "floor": "EG", "capacity": 8, "powerKw": 1.5}
+                    """))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void patchRoom_invalidValues_returns400() throws Exception {
+        for (String body : List.of("{\"capacity\": -5}", "{\"name\": \" \"}", "{\"powerKw\": 0}")) {
+            mockMvc.perform(patch(URL + "/1")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body))
+                .andExpect(status().isBadRequest());
+        }
+
+        verify(roomRepository, never()).save(any());
+    }
+
+    @Test
+    void bookRoom_invalidFields_returns400() throws Exception {
+        for (String body : List.of(
+                BOOKING_REQUEST.replace("anna", " "),
+                BOOKING_REQUEST.replace("\"count\": 5", "\"count\": 0"),
+                BOOKING_REQUEST.replace("2099", "2020"),
+                "{}")) {
+            mockMvc.perform(post(URL + "/1")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body))
+                .andExpect(status().isBadRequest());
+        }
+
+        verify(bookingRepository, never()).save(any());
+    }
+
     private static ZonedDateTime at(String instant) {
         return argThat(time -> time != null && time.toInstant().equals(Instant.parse(instant)));
     }
 
     private static Location zentrale() {
-        return Location.builder().id(1L).name("Zentrale").build();
+        return Location.builder().id(1L).name("Zentrale")
+            .openingHours(new OpeningHours(DayOfWeek.MONDAY, DayOfWeek.FRIDAY, LocalTime.of(7, 0), LocalTime.of(19, 0)))
+            .build();
     }
 
     private static Room elbe() {

@@ -196,6 +196,32 @@ class LocationControllerTest {
         verify(locationRepository, never()).deleteById(any());
     }
 
+    @Test
+    void createLocation_invalidFields_returns400() throws Exception {
+        for (String body : List.of(
+                "{}",
+                "{\"name\": \"N\", \"address\": \"A\", \"region\": \"Nord\"}",
+                "{\"name\": \" \", \"address\": \"A\", \"region\": \"Nord\"}",
+                "{\"name\": \"N\", \"address\": \"A\", \"region\": \"Nord\", \"openingHours\": {\"fromDay\": \"MONDAY\"}}")) {
+            mockMvc.perform(post(URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body))
+                .andExpect(status().isBadRequest());
+        }
+
+        verify(locationRepository, never()).save(any());
+    }
+
+    @Test
+    void patchLocation_blankName_returns400() throws Exception {
+        mockMvc.perform(patch(URL + "/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"\"}"))
+            .andExpect(status().isBadRequest());
+
+        verify(locationRepository, never()).save(any());
+    }
+
     private static Location zentrale() {
         return Location.builder()
             .id(1L)

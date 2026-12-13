@@ -1,5 +1,6 @@
 package de.learning.roombook.booking;
 
+import jakarta.persistence.Column;
 import java.time.ZonedDateTime;
 
 import de.learning.roombook.room.Room;
@@ -28,15 +29,20 @@ public class Booking {
     @GeneratedValue(strategy=GenerationType.AUTO)
     private Long id;
 
+    @Column(nullable = false)
     private String booker;
 
+    @Column(nullable = false)
     private Integer count;
 
+    @Column(nullable = false)
     private ZonedDateTime startTime;
     
+    @Column(nullable = false)
     private ZonedDateTime endTime;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private BookingStatus status;
 
     @ManyToOne

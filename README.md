@@ -24,7 +24,7 @@ Das Hauptsystem veröffentlicht die Ereignisse `BookingCreated` und `BookingCanc
 
 ## Fachliche Regeln
 
-**Standorte** haben Name, Adresse, Region und Öffnungszeiten (Standard: Mo–Fr, 07:00–19:00).
+**Standorte** haben Name, Adresse, Region und Öffnungszeiten (Pflichtangabe beim Anlegen).
 
 **Räume** gehören zu genau einem Standort und haben Name, Stockwerk, Kapazität, Ausstattung und ein Leistungsprofil in kW.
 

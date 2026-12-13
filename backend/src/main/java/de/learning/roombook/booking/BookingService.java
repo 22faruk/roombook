@@ -1,8 +1,6 @@
 package de.learning.roombook.booking;
 
-import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -23,8 +21,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class BookingService {
     private static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
-    private static final OpeningHours DEFAULT_HOURS =
-        new OpeningHours(DayOfWeek.MONDAY, DayOfWeek.FRIDAY, LocalTime.of(7, 0), LocalTime.of(19, 0));
 
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
@@ -92,10 +88,7 @@ public class BookingService {
 
     private void validate(Room room, CreateBookingRequest req)
     {
-        require(req.booker() != null && !req.booker().isBlank(), "booker is required");
-        require(req.startTime() != null && req.endTime() != null, "startTime and endTime are required");
-        require(req.count() != null && req.count() >= 1 && req.count() <= room.getCapacity(),
-            "count must be between 1 and the room capacity");
+        require(req.count() <= room.getCapacity(), "count exceeds the room capacity");
 
         ZonedDateTime start = req.startTime().withZoneSameInstant(ZONE);
         ZonedDateTime end = req.endTime().withZoneSameInstant(ZONE);
@@ -103,14 +96,9 @@ public class BookingService {
         require(onGrid(start) && onGrid(end), "times must be on a 15 minute grid");
         require(end.isAfter(start), "endTime must be after startTime");
         require(Duration.between(start, end).compareTo(Duration.ofHours(8)) <= 0, "a booking may last at most 8 hours");
-        require(!start.isBefore(ZonedDateTime.now()), "startTime is in the past");
         require(start.toLocalDate().equals(end.toLocalDate()), "a booking must start and end on the same day");
 
         OpeningHours hours = room.getLocation().getOpeningHours();
-        if(hours == null)
-        {
-            hours = DEFAULT_HOURS;
-        }
         require(start.getDayOfWeek().compareTo(hours.getFromDay()) >= 0
                 && start.getDayOfWeek().compareTo(hours.getToDay()) <= 0
                 && !start.toLocalTime().isBefore(hours.getFromTime())
