@@ -62,8 +62,9 @@ Gebäudesteuerung, IoT, echte Strompreise, Serienbuchungen, Genehmigungsworkflow
 ## Lokal starten
 
 ```bash
+docker compose up -d   # PostgreSQL auf Port 5433
 cd backend
 ./mvnw spring-boot:run
 ```
 
-Danach liefert `http://localhost:8080/actuator/health` den Status der Anwendung.
+Danach liefert `http://localhost:8081/actuator/health` den Status der Anwendung.
